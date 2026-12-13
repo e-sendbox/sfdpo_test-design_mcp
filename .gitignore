@@ -1,0 +1,11 @@
+data/*.csv
+data/checks/*
+data/lean/Hypotheses.lean
+data/lean/lake-manifest.json
+data/lean/.lake/
+data/build/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
