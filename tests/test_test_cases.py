@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -62,10 +63,13 @@ class TestCasesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.make_data(root)
-            report = generate_test_cases(root)
+            now = datetime(2026, 12, 15, 11, 33, 5)
+            report = generate_test_cases(root, now=now)
             self.assertTrue(report["ok"], report)
             self.assertEqual(report["cases"], 2)
             self.assertEqual(report["suites"], 2)
+            self.assertEqual(Path(report["path"]).name, "test_cases_2026-12-15_113305.csv")
+            self.assertRegex(Path(report["path"]).name, r"^test_cases_\d{4}-\d{2}-\d{2}_\d{6}\.csv$")
 
             fieldnames, rows = self.read_output(Path(report["path"]))
             self.assertEqual(fieldnames, QASE_COLUMNS)
@@ -109,11 +113,24 @@ class TestCasesTest(unittest.TestCase):
             self.assertEqual(second["priority"], "medium")
             self.assertEqual(second["suite_id"], "2")
 
+    def test_each_run_creates_timestamped_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_data(root)
+            first = generate_test_cases(root, now=datetime(2026, 12, 15, 11, 33, 5))
+            second = generate_test_cases(root, now=datetime(2026, 12, 15, 11, 33, 6))
+            self.assertTrue(first["ok"], first)
+            self.assertTrue(second["ok"], second)
+            self.assertEqual(Path(first["path"]).name, "test_cases_2026-12-15_113305.csv")
+            self.assertEqual(Path(second["path"]).name, "test_cases_2026-12-15_113306.csv")
+            self.assertTrue(Path(first["path"]).is_file())
+            self.assertTrue(Path(second["path"]).is_file())
+
     def test_errors_do_not_overwrite_existing_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.make_data(root)
-            report = generate_test_cases(root)
+            report = generate_test_cases(root, now=datetime(2026, 12, 15, 11, 33, 5))
             self.assertTrue(report["ok"], report)
             output = Path(report["path"])
             original = output.read_text(encoding="utf-8")
@@ -125,19 +142,20 @@ class TestCasesTest(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            failed = generate_test_cases(root)
+            failed = generate_test_cases(root, now=datetime(2026, 12, 15, 11, 33, 6))
             self.assertFalse(failed["ok"])
             self.assertTrue(
                 any("unknown actions id A-99" in error for error in failed["errors"])
             )
             self.assertEqual(output.read_text(encoding="utf-8"), original)
+            self.assertFalse(Path(failed["path"]).exists())
 
             self.make_data(root)
             tests.write_text(
                 tests.read_text(encoding="utf-8").replace(",P0,", ",P9,"),
                 encoding="utf-8",
             )
-            failed = generate_test_cases(root)
+            failed = generate_test_cases(root, now=datetime(2026, 12, 15, 11, 33, 7))
             self.assertFalse(failed["ok"])
             self.assertTrue(
                 any("unsupported priority" in error for error in failed["errors"])
@@ -148,7 +166,7 @@ class TestCasesTest(unittest.TestCase):
             root = Path(tmp)
             self.make_data(root)
             (root / "tests.csv").unlink()
-            report = generate_test_cases(root)
+            report = generate_test_cases(root, now=datetime(2026, 12, 15, 11, 33, 5))
             self.assertFalse(report["ok"])
             self.assertTrue(any("missing file" in error for error in report["errors"]))
             self.assertFalse(Path(report["path"]).exists())

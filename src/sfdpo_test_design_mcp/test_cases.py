@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from .csv_io import read_csv, split_ids
 from .paths import data_dir, safe_path
 
-OUTPUT_FILE = "test_cases.csv"
+OUTPUT_PREFIX = "test_cases"
+OUTPUT_SUFFIX = ".csv"
+TIMESTAMP_FORMAT = "%Y-%m-%d_%H%M%S"
 
 QASE_COLUMNS = [
     "v2.id",
@@ -79,6 +82,11 @@ RAW_FILES = {
     "datasets": "datasets.csv",
     "goals": "goals.csv",
 }
+
+
+def output_filename(now: datetime | None = None) -> str:
+    timestamp = (now or datetime.now()).strftime(TIMESTAMP_FORMAT)
+    return f"{OUTPUT_PREFIX}_{timestamp}{OUTPUT_SUFFIX}"
 
 
 def qase_steps(steps: list[str]) -> str:
@@ -271,11 +279,13 @@ def build_rows(root: Path, errors: list[str]) -> tuple[list[dict[str, str]], int
     return suite_rows + case_rows, len(case_rows)
 
 
-def generate_test_cases(data_root: Path | None = None) -> dict[str, Any]:
+def generate_test_cases(
+    data_root: Path | None = None, now: datetime | None = None
+) -> dict[str, Any]:
     root = data_root or data_dir()
     errors: list[str] = []
     rows, cases_count = build_rows(root, errors)
-    output_path = safe_path(root, OUTPUT_FILE)
+    output_path = safe_path(root, output_filename(now))
 
     if errors:
         return {

@@ -44,7 +44,7 @@ MCP-сервер OpenCode с функцией тест-анализа Model-Base
 |                                                              |
 |  +----------------------+      +--------------------------+  |
 |  | 4. Тест-документация |<-----| tests.csv + A/S/D/G      |  |
-|  | tool + CLI           |----->| data/test_cases.csv      |  |
+|  | tool + CLI           |----->| data/test_cases_<ts>.csv |  |
 |  +----------------------+      | Qase CSV v2              |  |
 |                                +--------------------------+  |
 |                                                              |
@@ -71,13 +71,13 @@ MCP-сервер OpenCode с функцией тест-анализа Model-Base
    На вход агент берет "молекулы" `actions.csv`, `states.csv`, `datasets.csv`, `goals.csv` и трассирует их по отношению к `tests.csv`. В результате записывает сколько раз каждая "молекула" используется в тестах в самих файлах, и создает отчет `data/checks/cover_repo.csv` с метриками покрытия.
 
 4. **Тест-документация**  
-   На вход агент берет `tests.csv` и A/S/D/G, на которые он ссылается, собирает из них тест-кейс в Qase TMS формате `data/test_cases.csv`.
+   На вход агент берет `tests.csv` и A/S/D/G, на которые он ссылается, собирает из них тест-кейсы в Qase TMS формате `data/test_cases_<timestamp>.csv`. Каждый запуск создаёт новый файл с таймстампом в имени.
 
 5. **Lean 4**  
    На вход агент берет гипотезы из `data/lean/Hypotheses.lean`, проверяет каждую, результат записывает в `data/checks/lean4.*`
 
 6. **Reset**  
-   Агент приводит все артефакты к изначальному состоянию, включая `tests.csv` и `test_cases.csv`.
+   Агент приводит все артефакты к изначальному состоянию, включая `tests.csv` и все сгенерированные `test_cases_*.csv`.
 
 
 ## Установка
@@ -195,8 +195,9 @@ cp lean/Hypotheses.lean.template lean/Hypotheses.lean
    ```
    Генерирует тест-кейсы из данных чек-листа:
    ```text
-   data/test_cases.csv
+   data/test_cases_<timestamp>.csv
    ```
+   Например, `test_cases_2026-12-15_113305.csv`. Шаблон `test_cases.csv.template` остаётся эталоном заголовка, а `reset` удаляет сгенерированные файлы.
 
 5. **Lean 4.**  
    Сначала человек заполняет:
@@ -277,7 +278,7 @@ sfdpo_test-design_mcp/
 │   ├── datasets.csv.template     # шаблон датасетов D + колонка mс
 │   ├── goals.csv.template        # шаблон целей G + колонка mс
 │   ├── tests.csv.template        # шаблон чек-листа тестов
-│   ├── test_cases.csv.template   # шаблон Qase CSV v2 для тест-документации
+│   ├── test_cases.csv.template   # эталон заголовка Qase CSV v2 для тест-документации
 │   │
 │   ├── checks/                   # создаётся автоматически; сюда пишется cover_repo.csv
 │   │
@@ -293,7 +294,7 @@ sfdpo_test-design_mcp/
 │       ├── cli.py                # ручной CLI: prompt, test cases, trace, lean, reset
 │       ├── prompts.py            # общий рендер prompt-шаблонов
 │       ├── csv_io.py             # чтение CSV и разбор списков ID
-│       ├── test_cases.py         # генерация data/test_cases.csv в формате Qase CSV v2
+│       ├── test_cases.py         # генерация data/test_cases_<timestamp>.csv в формате Qase CSV v2
 │       ├── trace_matrix.py       # подсчёт mс и генерация cover_repo.csv
 │       ├── lean4.py              # запуск lake env lean и отчёт lean4.*
 │       ├── reset.py              # сброс артефактов к шаблонам
@@ -302,7 +303,7 @@ sfdpo_test-design_mcp/
 └── tests/
     ├── test_prompts.py           # тесты prompt-рендера и CLI
     ├── test_test_cases.py        # тесты генерации Qase CSV
-    ├── test_reset.py             # тест сброса tests.csv и test_cases.csv
+    ├── test_reset.py             # тест сброса tests.csv и test_cases_*.csv
     └── test_trace_matrix.py      # тесты mс и cover_repo.csv
 ```
 

@@ -12,7 +12,6 @@ ARTIFACT_TEMPLATES = {
     "datasets.csv": "datasets.csv.template",
     "goals.csv": "goals.csv.template",
     "tests.csv": "tests.csv.template",
-    "test_cases.csv": "test_cases.csv.template",
     "lean/Hypotheses.lean": "lean/Hypotheses.lean.template",
 }
 
@@ -25,11 +24,20 @@ def reset(
     lean = safe_path(root, "lean")
     build = safe_path(root, "build")
 
+    generated_test_cases: list[Path] = []
+    legacy_test_cases = safe_path(root, "test_cases.csv")
+    if legacy_test_cases.exists():
+        generated_test_cases.append(legacy_test_cases)
+    for path in sorted(root.glob("test_cases_*.csv")):
+        if path.is_file():
+            generated_test_cases.append(safe_path(root, path.name))
+
     would_remove = [
         str(safe_path(root, name))
         for name in ARTIFACT_TEMPLATES
         if safe_path(root, name).exists()
     ]
+    would_remove.extend(str(path) for path in generated_test_cases)
     would_remove.extend(
         str(path)
         for path in (checks, lean / ".lake", build)
@@ -47,6 +55,10 @@ def reset(
         target = safe_path(root, name)
         if target.exists():
             target.unlink()
+
+    for path in generated_test_cases:
+        if path.exists():
+            path.unlink()
 
     if checks.exists():
         for child in checks.iterdir():
