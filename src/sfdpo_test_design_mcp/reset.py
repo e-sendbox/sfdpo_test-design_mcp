@@ -12,12 +12,15 @@ ARTIFACT_TEMPLATES = {
     "datasets.csv": "datasets.csv.template",
     "goals.csv": "goals.csv.template",
     "tests.csv": "tests.csv.template",
+    "test_cases.csv": "test_cases.csv.template",
     "lean/Hypotheses.lean": "lean/Hypotheses.lean.template",
 }
 
 
-def reset(confirm: bool = False) -> dict[str, Any]:
-    root = data_dir()
+def reset(
+    confirm: bool = False, data_root: Path | None = None
+) -> dict[str, Any]:
+    root = data_root or data_dir()
     checks = safe_path(root, "checks")
     lean = safe_path(root, "lean")
     build = safe_path(root, "build")

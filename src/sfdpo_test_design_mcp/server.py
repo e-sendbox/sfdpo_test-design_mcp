@@ -13,6 +13,7 @@ except ImportError:
 from .lean4 import check_lean4 as run_lean4
 from .prompts import render_test_analysis, render_test_design
 from .reset import reset as run_reset
+from .test_cases import generate_test_cases as run_gen_test_cases
 from .trace_matrix import check_trace_matrix as run_trace_matrix
 
 INSTRUCTIONS = """\
@@ -20,8 +21,9 @@ Workflow:
 1. For test analysis call prepare_test_analysis and follow the returned instructions.
 2. For test design call prepare_test_design and follow the returned instructions.
 3. After tests.csv is ready call check_trace_matrix to fill mс and build cover_repo.csv.
-4. A human writes Lean hypotheses; call check_lean4 to compile them.
-5. Call reset only after an explicit human request.
+4. Call gen_test_cases to export tests.csv and A/S/D/G as a Qase-compatible CSV.
+5. A human writes Lean hypotheses; call check_lean4 to compile them.
+6. Call reset only after an explicit human request.
 """
 
 mcp = MCPServer("sfdpo_test-design_mcp", instructions=INSTRUCTIONS)
@@ -55,6 +57,12 @@ def prepare_test_design(rules: str = "") -> str:
 def check_trace_matrix() -> dict[str, Any]:
     """Посчитать вхождения A/S/D/G в tests.csv и собрать cover_repo.csv."""
     return run_trace_matrix()
+
+
+@mcp.tool()
+def gen_test_cases() -> dict[str, Any]:
+    """Сгенерировать CSV тест-кейсов в формате Qase из tests.csv и A/S/D/G."""
+    return run_gen_test_cases()
 
 
 @mcp.tool()

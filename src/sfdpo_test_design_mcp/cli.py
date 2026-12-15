@@ -8,6 +8,7 @@ from typing import Any
 from .lean4 import check_lean4 as run_lean4
 from .prompts import render_test_analysis, render_test_design
 from .reset import reset as run_reset
+from .test_cases import generate_test_cases as run_gen_test_cases
 from .trace_matrix import check_trace_matrix as run_trace_matrix
 
 
@@ -23,6 +24,12 @@ def command_prompt_gen_molecule(args: argparse.Namespace) -> int:
 def command_prompt_gen_check_list(args: argparse.Namespace) -> int:
     print(render_test_design(args.rules))
     return 0
+
+
+def command_gen_test_cases(args: argparse.Namespace) -> int:
+    report = run_gen_test_cases()
+    print_json(report)
+    return 0 if report.get("ok") else 1
 
 
 def command_check_trace_matrix(args: argparse.Namespace) -> int:
@@ -62,6 +69,12 @@ def build_parser() -> argparse.ArgumentParser:
     check_list = prompt_sub.add_parser("gen-check-list", help="render gen_check_list prompt")
     check_list.add_argument("--rules", default="")
     check_list.set_defaults(handler=command_prompt_gen_check_list)
+
+    test_cases = subparsers.add_parser(
+        "gen-test-cases",
+        help="generate Qase-compatible test cases CSV",
+    )
+    test_cases.set_defaults(handler=command_gen_test_cases)
 
     trace = subparsers.add_parser(
         "check-trace-matrix",
