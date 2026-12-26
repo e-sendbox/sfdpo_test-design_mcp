@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sfdpo_test_design_mcp.trace_matrix import check_trace_matrix
+from mbt_test_design_mcp.trace_matrix import check_trace_matrix
 
 
 class CoverRepoTest(unittest.TestCase):

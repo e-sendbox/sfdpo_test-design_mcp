@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sfdpo_test_design_mcp.reset import ARTIFACT_TEMPLATES, reset
+from mbt_test_design_mcp.reset import ARTIFACT_TEMPLATES, reset
 
 
 class ResetTest(unittest.TestCase):

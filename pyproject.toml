@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sfdpo-test-design-mcp"
+name = "mbt-test-design-mcp"
 version = "0.1.0"
 description = "MCP prompts and deterministic checks for A/S/D/G test design"
 readme = "README.md"
@@ -13,8 +13,8 @@ dependencies = [
 ]
 
 [project.scripts]
-sfdpo-test-design-mcp = "sfdpo_test_design_mcp.server:main"
-sfdpo-test-design = "sfdpo_test_design_mcp.cli:main"
+mbt-test-design-mcp = "mbt_test_design_mcp.server:main"
+mbt-test-design = "mbt_test_design_mcp.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

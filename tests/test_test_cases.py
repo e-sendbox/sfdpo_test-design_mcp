@@ -13,8 +13,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sfdpo_test_design_mcp import cli
-from sfdpo_test_design_mcp.test_cases import QASE_COLUMNS, generate_test_cases
+from mbt_test_design_mcp import cli
+from mbt_test_design_mcp.test_cases import QASE_COLUMNS, generate_test_cases
 
 
 class TestCasesTest(unittest.TestCase):

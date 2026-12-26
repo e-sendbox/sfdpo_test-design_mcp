@@ -54,8 +54,8 @@ def command_reset(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sfdpo-test-design",
-        description="Manual commands for sfdpo_test-design_mcp",
+        prog="mbt-test-design",
+        description="Manual commands for mbt_test-design_mcp",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 

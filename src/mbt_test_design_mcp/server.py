@@ -26,7 +26,7 @@ Workflow:
 6. Call reset only after an explicit human request.
 """
 
-mcp = MCPServer("sfdpo_test-design_mcp", instructions=INSTRUCTIONS)
+mcp = MCPServer("mbt_test-design_mcp", instructions=INSTRUCTIONS)
 
 
 @mcp.prompt()

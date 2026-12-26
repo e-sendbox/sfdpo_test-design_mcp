@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sfdpo_test_design_mcp.cli import main
-from sfdpo_test_design_mcp.prompts import render_test_analysis, render_test_design
+from mbt_test_design_mcp.cli import main
+from mbt_test_design_mcp.prompts import render_test_analysis, render_test_design
 
 
 class PromptTest(unittest.TestCase):
