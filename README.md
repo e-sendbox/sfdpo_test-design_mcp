@@ -114,8 +114,8 @@ opencode --version
 
 1. **Клонировать репозиторий и установить пакет.**
    ```bash
-   git clone <URL-репозитория-mbt_test-design_mcp>
-   cd mbt_test-design_mcp
+   git clone <URL-репозитория-sfdpo_test-design_mcp>
+   cd sfdpo_test-design_mcp
    python3 -m venv .venv
    source .venv/bin/activate
    pip install -e .
@@ -137,7 +137,7 @@ opencode --version
          "mbt_test-design_mcp": {
            "type": "local",
            "command": [
-             "../mbt_test-design_mcp/.venv/bin/mbt-test-design-mcp"
+             "../sfdpo_test-design_mcp/.venv/bin/mbt-test-design-mcp"
            ],
            "protocol": "2026-07-28",
            "timeout": 300000
@@ -167,7 +167,7 @@ opencode --version
 Подготовить рабочие артефакты для тест-анализа и тест-дизайна. 
 
 ```bash
-cd ./mbt_test-design_mcp/data
+cd ./sfdpo_test-design_mcp/data
 cp actions.csv.template actions.csv
 cp states.csv.template states.csv
 cp datasets.csv.template datasets.csv
@@ -339,7 +339,7 @@ description: Собрать запрос на тест-анализ и тест-
 ## Структура  
 
 ```text
-mbt_test-design_mcp/
+sfdpo_test-design_mcp/
 ├── README.md                     # описание, установка, сценарии и структура
 ├── pyproject.toml                # пакет, зависимости и entry points
 ├── .gitignore                    # игнорирование рабочих CSV, Hypotheses.lean, .venv и кэшей
